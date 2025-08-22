@@ -1,0 +1,578 @@
+import React, { useMemo, useState } from "react";
+
+// SFBC Single-File Website
+// - TailwindCSS for styling
+// - All sections from the requirements
+// - Client-side mock functionality for booking + payments
+// - Easily portable into a Next.js/CRA project
+
+export default function SFBCWebsite() {
+  const [openJoin, setOpenJoin] = useState(false);
+  const [openEventId, setOpenEventId] = useState(null as null | number);
+  const [booked, setBooked] = useState<string[]>([]);
+  const [cart, setCart] = useState<{ id: number; qty: number }[]>([]);
+
+  const coaches = [
+    {
+      name: "Francisco Callejas",
+      title: "Founder & Head Coach",
+      bio:
+        "Volunteer HS coach & captain (4 yrs). Specializes in drill design, game analysis, and building athletes from the ground up.",
+      creds: ["USAB SafeSport", "First Aid/CPR", "Youth Development"],
+      img: "https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=1200&auto=format&fit=crop"
+    },
+    {
+      name: "Ava Kim",
+      title: "Junior Program Lead",
+      bio:
+        "Focus on fundamentals, movement, and confidence for ages 8–14. Former collegiate player & Bay Area native.",
+      creds: ["USAB Coach L1", "Positive Coaching Alliance"],
+      img: "https://images.unsplash.com/photo-1554151228-14d9def656e4?q=80&w=1200&auto=format&fit=crop"
+    },
+    {
+      name: "Kenji Tan",
+      title: "Performance Coach",
+      bio:
+        "Advanced tactics, conditioning, and tournament prep for high school & collegiate athletes.",
+      creds: ["USAB Coach L2", "Strength & Conditioning"],
+      img: "https://images.unsplash.com/photo-1527980965255-d3b416303d12?q=80&w=1200&auto=format&fit=crop"
+    }
+  ];
+
+  const pricing = [
+    {
+      name: "Drop‑In",
+      price: 20,
+      features: ["One session", "Loaner racket available", "Coach-supervised open play"],
+    },
+    {
+      name: "Monthly",
+      highlight: true,
+      price: 120,
+      features: ["8 coached sessions/mo", "Open play access", "Member events & discounts"],
+    },
+    {
+      name: "Student (w/ID)",
+      price: 90,
+      features: ["6 coached sessions/mo", "Open play access", "Priority for clinics"],
+    },
+  ];
+
+  const sessions = useMemo(
+    () => [
+      { id: "mon-beg", day: "Mon", time: "5:00–6:00 PM", level: "Beginner", spots: 12 },
+      { id: "mon-open", day: "Mon", time: "6:00–8:00 PM", level: "Open Play", spots: 24 },
+      { id: "wed-int", day: "Wed", time: "5:30–6:30 PM", level: "Intermediate", spots: 12 },
+      { id: "fri-comp", day: "Fri", time: "6:00–7:30 PM", level: "Competitive", spots: 10 },
+      { id: "sat-jr", day: "Sat", time: "10:00–11:00 AM", level: "Juniors (8–12)", spots: 14 },
+      { id: "sat-hs", day: "Sat", time: "11:00–12:30 PM", level: "High School", spots: 14 },
+    ],
+    []
+  );
+
+  const events = [
+    {
+      id: 1,
+      name: "SFBC Fall Open",
+      date: "October 12, 2025",
+      desc: "USAB‑style round‑robin + single‑elimination finals. Divisions: A/B/C & Juniors.",
+    },
+    {
+      id: 2,
+      name: "Family Doubles Night",
+      date: "September 20, 2025",
+      desc: "Parents & kids friendly doubles mixer. Prizes for team spirit!",
+    },
+  ];
+
+  const faqs = [
+    {
+      q: "What ages and skill levels do you accept?",
+      a: "Ages 8+ for juniors and all adult levels. We group by level (Beginner, Intermediate, Competitive) and reassess regularly.",
+    },
+    {
+      q: "Do I need my own racket?",
+      a: "Loaner rackets available for first‑timers. Coaches can recommend gear once you’re ready.",
+    },
+    {
+      q: "How do payments work?",
+      a: "Secure card checkout via Stripe or PayPal. Waiver & policies acknowledged during sign‑up.",
+    },
+    {
+      q: "Where do you play?",
+      a: "San Francisco gyms on the west side. Exact address is shown on your booking confirmation and in the Google Map below.",
+    },
+  ];
+
+  const gallery = [
+    "https://images.unsplash.com/photo-1590253236131-c6a5f9c4d2e8?q=80&w=1200&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?q=80&w=1200&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1200&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1521417531039-94e162d76bce?q=80&w=1200&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1587387119725-fd1cfbe38c54?q=80&w=1200&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1521417531039-94e162d76bce?q=80&w=1200&auto=format&fit=crop",
+  ];
+
+  const shop = [
+    { id: 101, name: "SFBC Hoodie", price: 55, img: "https://images.unsplash.com/photo-1542060748-10c28b62716a?q=80&w=1200&auto=format&fit=crop" },
+    { id: 102, name: "SFBC Tee", price: 25, img: "https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=1200&auto=format&fit=crop" },
+    { id: 103, name: "Shuttle Tubes", price: 18, img: "https://images.unsplash.com/photo-1599050751791-5ddaa3a2a5f2?q=80&w=1200&auto=format&fit=crop" },
+  ];
+
+  function toggleJoin() {
+    setOpenJoin((v) => !v);
+  }
+
+  function addBooking(sessionId: string) {
+    if (!booked.includes(sessionId)) setBooked([...booked, sessionId]);
+  }
+
+  function addToCart(id: number) {
+    setCart((prev) => {
+      const found = prev.find((p) => p.id === id);
+      if (found) return prev.map((p) => (p.id === id ? { ...p, qty: p.qty + 1 } : p));
+      return [...prev, { id, qty: 1 }];
+    });
+  }
+
+  function CartSummary() {
+    const entries = cart.map((c) => ({ ...c, item: shop.find((s) => s.id === c.id)! }));
+    const total = entries.reduce((sum, e) => sum + e.item.price * e.qty, 0);
+    return (
+      <div className="mt-4 rounded-2xl border p-4 shadow-sm">
+        <h4 className="text-lg font-semibold">Cart</h4>
+        {entries.length === 0 ? (
+          <p className="text-sm text-neutral-600">Your cart is empty.</p>
+        ) : (
+          <ul className="space-y-2 pt-2 text-sm">
+            {entries.map((e) => (
+              <li key={e.id} className="flex items-center justify-between">
+                <span>{e.item.name} × {e.qty}</span>
+                <span>${(e.item.price * e.qty).toFixed(2)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-3 flex items-center justify-between border-t pt-3">
+          <span className="text-sm font-medium">Total</span>
+          <span className="text-base font-semibold">${total.toFixed(2)}</span>
+        </div>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <button className="rounded-xl bg-black px-4 py-2 text-white hover:opacity-90">Checkout (Stripe)</button>
+          <button className="rounded-xl border px-4 py-2 hover:bg-neutral-50">Checkout (PayPal)</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-white text-neutral-900">
+      {/* NAV */}
+      <nav className="sticky top-0 z-40 backdrop-blur bg-white/85 border-b">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+          <div className="flex items-center gap-3">
+            <span className="rounded-2xl bg-black px-3 py-1 text-white">SFBC</span>
+            <span className="hidden text-sm font-medium text-neutral-600 sm:block">San Francisco Badminton Club</span>
+          </div>
+          <div className="hidden gap-6 text-sm sm:flex">
+            <a href="#about" className="hover:text-black">About</a>
+            <a href="#coaches" className="hover:text-black">Coaches</a>
+            <a href="#pricing" className="hover:text-black">Membership</a>
+            <a href="#schedule" className="hover:text-black">Schedule</a>
+            <a href="#events" className="hover:text-black">Events</a>
+            <a href="#gallery" className="hover:text-black">Gallery</a>
+            <a href="#contact" className="hover:text-black">Contact</a>
+          </div>
+          <div className="flex items-center gap-2">
+            <button onClick={toggleJoin} className="rounded-2xl bg-black px-4 py-2 text-white hover:opacity-90">Join Now</button>
+          </div>
+        </div>
+      </nav>
+
+      {/* HERO */}
+      <header className="relative overflow-hidden bg-gradient-to-b from-neutral-50 to-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-12 sm:grid-cols-2 sm:py-20">
+          <div>
+            <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight">
+              Welcome to <span className="underline decoration-4 underline-offset-4">San Francisco Badminton Club</span>
+            </h1>
+            <p className="mt-4 text-neutral-600">
+              Professional coaching, a welcoming community, and competitive energy — all in San Francisco. For the players.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button onClick={toggleJoin} className="rounded-2xl bg-black px-5 py-3 text-white hover:opacity-90">Join Now</button>
+              <a href="#schedule" className="rounded-2xl border px-5 py-3 hover:bg-neutral-50">Book a Session</a>
+              <a href="#contact" className="rounded-2xl border px-5 py-3 hover:bg-neutral-50">Contact Us</a>
+            </div>
+            <ul className="mt-6 flex flex-wrap gap-4 text-sm text-neutral-600">
+              <li>SafeSport & CPR Certified Coaches</li>
+              <li>Beginner → Competitive Pathway</li>
+              <li>Secure Online Payments</li>
+            </ul>
+          </div>
+          <div className="relative aspect-video w-full overflow-hidden rounded-3xl shadow-sm">
+            {/* Replace with your highlight video */}
+            <img
+              alt="SFBC hero"
+              className="h-full w-full object-cover"
+              src="https://images.unsplash.com/photo-1515841890973-7aee4215416f?q=80&w=1600&auto=format&fit=crop" />
+            <div className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-medium shadow">Highlights</div>
+          </div>
+        </div>
+      </header>
+
+      {/* ABOUT */}
+      <section id="about" className="mx-auto max-w-7xl px-4 py-12">
+        <div className="grid gap-8 sm:grid-cols-2">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold">About Us</h2>
+            <p className="mt-3 text-neutral-700">
+              SFBC is built for the players, by the players. We make badminton accessible, competitive, and community‑driven for all levels — from first swings to collegiate performance.
+            </p>
+            <div className="mt-6 grid gap-3 text-sm">
+              <Feature tag="Community" desc="Welcoming space where players grow together and build lasting friendships." />
+              <Feature tag="Culture" desc="Teamwork, discipline, and belonging on and off the court." />
+              <Feature tag="Quality" desc="Professional coaching with structured progress tracking." />
+              <Feature tag="Development" desc="A clear pathway from beginner to competitive play." />
+            </div>
+          </div>
+          <blockquote className="rounded-3xl border p-6 shadow-sm">
+            <p className="text-lg font-medium">“SFBC gave our kids confidence and friends — and gave us a weekend routine we love.”</p>
+            <span className="mt-3 block text-sm text-neutral-600">— Parent, Sunset District</span>
+            <p className="mt-6 text-lg font-medium">“Coaching is top‑tier. I improved more in 6 weeks than I did in a year on my own.”</p>
+            <span className="mt-3 block text-sm text-neutral-600">— USF Student</span>
+          </blockquote>
+        </div>
+      </section>
+
+      {/* COACHES */}
+      <section id="coaches" className="bg-neutral-50 py-12">
+        <div className="mx-auto max-w-7xl px-4">
+          <h2 className="text-2xl sm:text-3xl font-bold">Coaches & Staff</h2>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {coaches.map((c) => (
+              <article key={c.name} className="overflow-hidden rounded-3xl border bg-white shadow-sm">
+                <img src={c.img} alt={c.name} className="h-48 w-full object-cover" />
+                <div className="p-5">
+                  <h3 className="text-lg font-semibold">{c.name}</h3>
+                  <p className="text-sm text-neutral-600">{c.title}</p>
+                  <p className="mt-3 text-sm">{c.bio}</p>
+                  <ul className="mt-3 flex flex-wrap gap-2 text-xs text-neutral-700">
+                    {c.creds.map((k) => (
+                      <li key={k} className="rounded-full border px-2 py-1">{k}</li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* MEMBERSHIP & PRICING */}
+      <section id="pricing" className="mx-auto max-w-7xl px-4 py-12">
+        <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold">Membership & Pricing</h2>
+            <p className="mt-2 text-neutral-700">Secure payments via Stripe/PayPal. Waiver acknowledgment required at checkout.</p>
+            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {pricing.map((p) => (
+                <article key={p.name} className={`rounded-3xl border p-6 shadow-sm ${p.highlight ? "ring-2 ring-black" : ""}`}>
+                  <h3 className="text-lg font-semibold">{p.name}</h3>
+                  <div className="mt-1 text-3xl font-extrabold">${p.price}<span className="text-base font-medium text-neutral-600">{p.name !== "Drop‑In" ? "/mo" : ""}</span></div>
+                  <ul className="mt-3 space-y-2 text-sm">
+                    {p.features.map((f) => (
+                      <li key={f} className="flex items-center gap-2"><span className="inline-block h-2 w-2 rounded-full bg-black" />{f}</li>
+                    ))}
+                  </ul>
+                  <button onClick={toggleJoin} className="mt-5 w-full rounded-2xl bg-black px-4 py-2 text-white hover:opacity-90">Choose {p.name}</button>
+                </article>
+              ))}
+            </div>
+          </div>
+          {/* Simple shop + cart (Nice-to-have) */}
+          <div>
+            <h3 className="text-xl font-semibold">Merch Shop</h3>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+              {shop.map((s) => (
+                <div key={s.id} className="flex gap-3 rounded-2xl border p-3">
+                  <img src={s.img} alt={s.name} className="h-16 w-16 rounded-xl object-cover" />
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-medium">{s.name}</p>
+                        <p className="text-xs text-neutral-600">${s.price}</p>
+                      </div>
+                      <button onClick={() => addToCart(s.id)} className="rounded-xl border px-3 py-1 text-sm hover:bg-neutral-50">Add</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <CartSummary />
+          </div>
+        </div>
+      </section>
+
+      {/* SCHEDULE */}
+      <section id="schedule" className="bg-neutral-50 py-12">
+        <div className="mx-auto max-w-7xl px-4">
+          <h2 className="text-2xl sm:text-3xl font-bold">Schedule / Sessions</h2>
+          <p className="mt-2 text-neutral-700">Book a spot online. You’ll receive a confirmation email with details and location.</p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {sessions.map((s) => {
+              const isBooked = booked.includes(s.id);
+              return (
+                <div key={s.id} className="rounded-3xl border bg-white p-5 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-semibold">{s.level}</h3>
+                    <span className="rounded-full bg-neutral-900/90 px-3 py-1 text-xs text-white">{s.day}</span>
+                  </div>
+                  <p className="mt-1 text-sm text-neutral-700">{s.time}</p>
+                  <p className="mt-1 text-xs text-neutral-600">Spots: {s.spots - (isBooked ? 1 : 0)}</p>
+                  <button
+                    onClick={() => addBooking(s.id)}
+                    className={`mt-3 w-full rounded-2xl px-4 py-2 ${isBooked ? "bg-neutral-200 text-neutral-600" : "bg-black text-white hover:opacity-90"}`}
+                    disabled={isBooked}
+                  >
+                    {isBooked ? "Booked" : "Book Spot"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* GALLERY */}
+      <section id="gallery" className="mx-auto max-w-7xl px-4 py-12">
+        <h2 className="text-2xl sm:text-3xl font-bold">Gallery</h2>
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+          {gallery.map((g, i) => (
+            <img key={i} src={g} alt={`Gallery ${i + 1}`} className="aspect-video w-full rounded-2xl object-cover" />
+          ))}
+        </div>
+      </section>
+
+      {/* EVENTS */}
+      <section id="events" className="bg-neutral-50 py-12">
+        <div className="mx-auto max-w-7xl px-4">
+          <h2 className="text-2xl sm:text-3xl font-bold">Events / Tournaments</h2>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2">
+            {events.map((e) => (
+              <article key={e.id} className="rounded-3xl border bg-white p-6 shadow-sm">
+                <h3 className="text-lg font-semibold">{e.name}</h3>
+                <p className="text-sm text-neutral-700">{e.date}</p>
+                <p className="mt-3 text-sm">{e.desc}</p>
+                <button onClick={() => setOpenEventId(e.id)} className="mt-4 rounded-2xl bg-black px-4 py-2 text-white hover:opacity-90">Sign Up</button>
+                {openEventId === e.id && <EventSignup onClose={() => setOpenEventId(null)} eventName={e.name} />}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="mx-auto max-w-7xl px-4 py-12">
+        <h2 className="text-2xl sm:text-3xl font-bold">FAQ</h2>
+        <div className="mt-6 divide-y rounded-3xl border">
+          {faqs.map((f, idx) => (
+            <details key={idx} className="group p-5 open:bg-neutral-50">
+              <summary className="flex cursor-pointer list-none items-center justify-between font-medium">
+                {f.q}
+                <span className="ml-3 text-neutral-500 transition group-open:rotate-180">⌄</span>
+              </summary>
+              <p className="mt-3 text-neutral-700">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* POLICIES */}
+      <section id="policies" className="bg-neutral-50 py-12">
+        <div className="mx-auto max-w-7xl px-4">
+          <h2 className="text-2xl sm:text-3xl font-bold">Policies & Legal</h2>
+          <div className="mt-6 grid gap-6 sm:grid-cols-2">
+            <PolicyCard title="Liability Waiver" desc="All participants must acknowledge the SFBC waiver during registration." />
+            <PolicyCard title="Late Pickup Fee" desc="A fee may apply for late pickups after junior sessions (10‑minute grace period)." />
+            <PolicyCard title="Safety Rules / Code of Conduct" desc="Respect coaches & players. No bullying or harassment. Proper shoes required." />
+            <PolicyCard title="Refunds / Cancellations" desc="Credits issued for illness or facility closure with notice. See full policy in checkout." />
+          </div>
+        </div>
+      </section>
+
+      {/* CONTACT */}
+      <section id="contact" className="mx-auto max-w-7xl px-4 py-12">
+        <div className="grid gap-8 lg:grid-cols-2">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-bold">Contact Us</h2>
+            <p className="mt-2 text-neutral-700">Questions about classes, teams, or partnerships? Reach out:</p>
+            <ul className="mt-4 space-y-1 text-sm text-neutral-700">
+              <li>Email: hello@sfbcbadminton.com</li>
+              <li>Phone: (415) 555‑0123</li>
+              <li>Location: West Side Gyms, San Francisco, CA</li>
+            </ul>
+            <ContactForm />
+          </div>
+          <div className="overflow-hidden rounded-3xl border shadow-sm">
+            {/* Example Google Map (replace src with your location) */}
+            <iframe
+              title="SFBC Map"
+              className="h-[420px] w-full"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d31528.05878099221!2d-122.506!3d37.759!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8085871f0b000001%3A0x0000000000000001!2sSan%20Francisco%20Badminton!5e0!3m2!1sen!2sus!4v1680000000000"></iframe>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="border-t bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="text-sm text-neutral-600">© {new Date().getFullYear()} San Francisco Badminton Club</div>
+            <div className="flex gap-3 text-sm">
+              <a className="rounded-full border px-3 py-1 hover:bg-neutral-50" href="#">Instagram</a>
+              <a className="rounded-full border px-3 py-1 hover:bg-neutral-50" href="#">TikTok</a>
+              <a className="rounded-full border px-3 py-1 hover:bg-neutral-50" href="#">Facebook</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* JOIN MODAL */}
+      {openJoin && <JoinModal onClose={toggleJoin} />}
+    </div>
+  );
+}
+
+function Feature({ tag, desc }: { tag: string; desc: string }) {
+  return (
+    <div className="flex items-start gap-3 rounded-2xl border p-3">
+      <span className="mt-1 inline-flex h-2 w-2 shrink-0 rounded-full bg-black" />
+      <div>
+        <div className="text-sm font-semibold">{tag}</div>
+        <div className="text-sm text-neutral-700">{desc}</div>
+      </div>
+    </div>
+  );
+}
+
+function PolicyCard({ title, desc }: { title: string; desc: string }) {
+  return (
+    <div className="rounded-3xl border bg-white p-6 shadow-sm">
+      <h3 className="text-lg font-semibold">{title}</h3>
+      <p className="mt-2 text-sm text-neutral-700">{desc}</p>
+    </div>
+  );
+}
+
+function ContactForm() {
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [sent, setSent] = useState(false);
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!form.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email) || !form.message) return alert("Please fill out all fields with a valid email.");
+    setSent(true);
+  }
+
+  if (sent) return <div className="mt-4 rounded-2xl bg-green-50 p-4 text-sm">Thanks! We’ll get back to you soon.</div>;
+
+  return (
+    <form onSubmit={submit} className="mt-6 grid gap-3">
+      <input className="rounded-xl border px-3 py-2" placeholder="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+      <input className="rounded-xl border px-3 py-2" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+      <textarea className="min-h-[120px] rounded-xl border px-3 py-2" placeholder="Message" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+      <button className="rounded-2xl bg-black px-4 py-2 text-white hover:opacity-90">Send</button>
+    </form>
+  );
+}
+
+function JoinModal({ onClose }: { onClose: () => void }) {
+  const [agree, setAgree] = useState(false);
+  const [form, setForm] = useState({
+    first: "",
+    last: "",
+    email: "",
+    plan: "Monthly",
+  });
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!agree) return alert("Please acknowledge the liability waiver.");
+    if (!form.first || !form.last || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) return alert("Please complete all fields with a valid email.");
+    alert("Registration submitted! (Demo)\nNext: redirect to Stripe/PayPal checkout.");
+    onClose();
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-3xl bg-white p-6 shadow-xl">
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="text-xl font-semibold">Join SFBC</h3>
+          <button onClick={onClose} className="rounded-full border px-3 py-1 text-sm hover:bg-neutral-50">Close</button>
+        </div>
+        <form onSubmit={handleSubmit} className="mt-4 grid gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <input className="rounded-xl border px-3 py-2" placeholder="First name" value={form.first} onChange={(e) => setForm({ ...form, first: e.target.value })} />
+            <input className="rounded-xl border px-3 py-2" placeholder="Last name" value={form.last} onChange={(e) => setForm({ ...form, last: e.target.value })} />
+          </div>
+          <input className="rounded-xl border px-3 py-2" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <label className="text-sm font-medium">Membership Plan</label>
+          <select className="rounded-xl border px-3 py-2" value={form.plan} onChange={(e) => setForm({ ...form, plan: e.target.value })}>
+            <option>Drop‑In</option>
+            <option>Monthly</option>
+            <option>Student (w/ID)</option>
+          </select>
+          <div className="rounded-2xl border p-3 text-sm">
+            <label className="flex items-start gap-2">
+              <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+              <span>
+                I acknowledge the <b>Liability Waiver</b> and agree to the SFBC <b>Code of Conduct</b>. I understand that some risk is inherent in sports participation and consent to follow all safety instructions.
+              </span>
+            </label>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <button className="rounded-2xl bg-black px-4 py-2 text-white hover:opacity-90">Pay with Stripe</button>
+            <button type="button" onClick={handleSubmit} className="rounded-2xl border px-4 py-2 hover:bg-neutral-50">Pay with PayPal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+function EventSignup({ onClose, eventName }: { onClose: () => void; eventName: string }) {
+  const [form, setForm] = useState({ team: "", email: "", division: "Open" });
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!form.team || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) return alert("Please add a team name and valid email.");
+    alert(`Signed up for ${eventName}! (Demo)`);
+    onClose();
+  }
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
+      <div className="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl">
+        <div className="flex items-start justify-between gap-4">
+          <h3 className="text-xl font-semibold">Sign Up — {eventName}</h3>
+          <button onClick={onClose} className="rounded-full border px-3 py-1 text-sm hover:bg-neutral-50">Close</button>
+        </div>
+        <form onSubmit={submit} className="mt-4 grid gap-3">
+          <input className="rounded-xl border px-3 py-2" placeholder="Team / Player Name" value={form.team} onChange={(e) => setForm({ ...form, team: e.target.value })} />
+          <input className="rounded-xl border px-3 py-2" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+          <label className="text-sm font-medium">Division</label>
+          <select className="rounded-xl border px-3 py-2" value={form.division} onChange={(e) => setForm({ ...form, division: e.target.value })}>
+            <option>Open</option>
+            <option>A</option>
+            <option>B</option>
+            <option>C</option>
+            <option>Juniors</option>
+          </select>
+          <button className="rounded-2xl bg-black px-4 py-2 text-white hover:opacity-90">Submit</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
